@@ -80,10 +80,15 @@ window.CBR_XML_Daily_Ru=function(d){
  }else{w.innerHTML=row('الحالي','',fd(biz),u.Value);$('nw').innerHTML='';setRate(+(u.Value+M).toFixed(2));}
 };
 function load(){
- const o=document.getElementById('s');if(o)o.remove();
- const s=document.createElement('script');s.id='s';
- s.src='https://www.cbr-xml-daily.ru/daily_jsonp.js?t='+Date.now();
- document.body.appendChild(s);
+ fetch('rate.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
+  if(!(j&&j.Value>0))throw 0;
+  window.CBR_XML_Daily_Ru({Date:j.Date,Valute:{USD:{Value:j.Value,Previous:j.Previous}}});
+ }).catch(()=>{
+  const o=document.getElementById('s');if(o)o.remove();
+  const s=document.createElement('script');s.id='s';
+  s.src='https://www.cbr-xml-daily.ru/daily_jsonp.js?t='+Date.now();
+  document.body.appendChild(s);
+ });
 }
 load();setInterval(load,600000);
 }
