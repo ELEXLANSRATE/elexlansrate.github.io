@@ -8,22 +8,31 @@
 <style>
 html,body{margin:0;height:100%;background:#0f1424}
 body{display:flex;align-items:center;justify-content:center;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#fff}
-#p{font-weight:800;font-size:clamp(72px,24vw,160px);letter-spacing:-2px}
-#p small{color:#ff9a3c;font-size:.45em;margin-left:10px}
+#w{display:flex;flex-direction:column;gap:34px;align-items:center}
+.r{display:flex;flex-direction:column;align-items:center}
+.d{color:#a9b0c4;font-weight:700;font-size:clamp(20px,6vw,30px);letter-spacing:1px}
+.p{font-weight:800;font-size:clamp(72px,24vw,150px);letter-spacing:-2px;line-height:1.05}
+.p small{color:#ff9a3c;font-size:.45em;margin-left:10px}
+.two .p{font-size:clamp(56px,17vw,110px)}
+.two .r+.r .p{color:#ffd3ad}
 </style>
 </head>
 <body>
-<div id="p">—</div>
+<div id="w"><div class="r"><div class="p">—</div></div></div>
 <script>
 {
-const z=[30820,49640];
-const el=document.getElementById('p');
+const z=[55272,28260],M=(z[0]^z[1])/10000;
+const w=document.getElementById('w');
+const DN=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+const fd=s=>DN[new Date(s+'T12:00:00Z').getUTCDay()]+' '+s.slice(8,10)+'.'+s.slice(5,7);
+const row=(dt,v)=>'<div class="r"><div class="d" dir="rtl">'+dt+'</div><div class="p">'+(v+M).toFixed(2)+'<small>₽</small></div></div>';
 window.CBR_XML_Daily_Ru=function(d){
- const u=d&&d.Valute&&d.Valute.USD;if(!u)return;
+ const u=d&&d.Valute&&d.Valute.USD;if(!u||typeof u.Value!=='number')return;
  const msk=new Date(Date.now()+10800000).toISOString().slice(0,10);
- const v=(String(d.Date).slice(0,10)>msk)?u.Previous:u.Value;
- if(typeof v!=='number')return;
- el.innerHTML=(v+(z[0]^z[1])/10000).toFixed(2)+'<small>\u20bd</small>';
+ const eff=String(d.Date).slice(0,10);
+ if(eff>msk&&typeof u.Previous==='number'){
+  w.className='two';w.innerHTML=row(fd(msk),u.Previous)+row(fd(eff),u.Value);
+ }else{w.className='';w.innerHTML=row(fd(msk),u.Value);}
 };
 function load(){
  const o=document.getElementById('s');if(o)o.remove();
