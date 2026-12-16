@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,10 +8,12 @@
 <style>
 html,body{margin:0;height:100%;background:#0f1424}
 body{display:flex;align-items:center;justify-content:center;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#fff}
-#w{display:flex;flex-direction:column;gap:34px;align-items:center}
-.r{display:flex;flex-direction:column;align-items:center}
-.d{color:#a9b0c4;font-weight:700;font-size:clamp(20px,6vw,30px);letter-spacing:1px}
-.p{font-weight:800;font-size:clamp(72px,24vw,150px);letter-spacing:-2px;line-height:1.05}
+#w{display:flex;flex-direction:column;gap:36px;align-items:center}
+.r{display:flex;flex-direction:column;align-items:center;gap:6px}
+.l{font-size:clamp(15px,4.5vw,20px);font-weight:700;color:#0f1424;background:#e9edf7;border-radius:99px;padding:3px 14px}
+.l.n{background:#ff9a3c}
+.d{color:#a9b0c4;font-weight:700;font-size:clamp(18px,5.5vw,28px)}
+.p{font-weight:800;font-size:clamp(72px,24vw,150px);letter-spacing:-2px;line-height:1.05;direction:ltr}
 .p small{color:#ff9a3c;font-size:.45em;margin-left:10px}
 .two .p{font-size:clamp(56px,17vw,110px)}
 .two .r+.r .p{color:#ffd3ad}
@@ -21,18 +23,27 @@ body{display:flex;align-items:center;justify-content:center;font-family:system-u
 <div id="w"><div class="r"><div class="p">—</div></div></div>
 <script>
 {
-const z=[33287,27489],M=(z[0]^z[1])/10000;
-const w=document.getElementById('w');
+const z=[54405,15843],M=(z[0]^z[1])/10000;
+const SWITCH_NEW=22, DROP_OLD=5; // Moscow hours
 const DN=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
-const fd=s=>DN[new Date(s+'T12:00:00Z').getUTCDay()]+' '+s.slice(8,10)+'.'+s.slice(5,7);
-const row=(dt,v)=>'<div class="r"><div class="d" dir="rtl">'+dt+'</div><div class="p">'+(v+M).toFixed(2)+'<small>₽</small></div></div>';
+const w=document.getElementById('w');
+const dow=s=>new Date(s+'T12:00:00Z').getUTCDay();
+const fd=s=>DN[dow(s)]+' '+s.slice(8,10)+'.'+s.slice(5,7);
+const addDays=(s,n)=>new Date(Date.parse(s+'T12:00:00Z')+n*864e5).toISOString().slice(0,10);
+const row=(lbl,cls,dt,v)=>'<div class="r"><div class="l'+cls+'">'+lbl+'</div><div class="d">'+dt+'</div><div class="p">'+(v+M).toFixed(2)+'<small>₽</small></div></div>';
 window.CBR_XML_Daily_Ru=function(d){
  const u=d&&d.Valute&&d.Valute.USD;if(!u||typeof u.Value!=='number')return;
- const msk=new Date(Date.now()+10800000).toISOString().slice(0,10);
+ const now=Date.now()+10800000, h=new Date(now).getUTCHours();
+ const biz=new Date(now-DROP_OLD*36e5).toISOString().slice(0,10);
  const eff=String(d.Date).slice(0,10);
- if(eff>msk&&typeof u.Previous==='number'){
-  w.className='two';w.innerHTML=row(fd(msk),u.Previous)+row(fd(eff),u.Value);
- }else{w.className='';w.innerHTML=row(fd(msk),u.Value);}
+ if(eff>biz&&typeof u.Previous==='number'){
+  const showNew=(h>=SWITCH_NEW||h<DROP_OLD);
+  const old=row('الحالي','',fd(biz),u.Previous);
+  if(showNew){
+   const nd=dow(eff)===6?DN[6]+' ← '+DN[1]:fd(eff);
+   w.className='two';w.innerHTML=old+row('الجديد',' n',nd,u.Value);
+  }else{w.className='';w.innerHTML=old;}
+ }else{w.className='';w.innerHTML=row('الحالي','',fd(biz),u.Value);}
 };
 function load(){
  const o=document.getElementById('s');if(o)o.remove();
@@ -40,7 +51,7 @@ function load(){
  s.src='https://www.cbr-xml-daily.ru/daily_jsonp.js?t='+Date.now();
  document.body.appendChild(s);
 }
-load();setInterval(load,1800000);
+load();setInterval(load,600000);
 }
 </script>
 </body>
