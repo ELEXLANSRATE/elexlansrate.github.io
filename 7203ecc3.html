@@ -1,81 +1,84 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <meta name="robots" content="noindex">
-<title>₽ → ج.م</title>
+<title>حاسبة</title>
 <style>
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;min-height:100%;background:#0f1424}
-body{display:flex;justify-content:center;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#fff}
-main{width:min(360px,90vw);display:flex;flex-direction:column;gap:12px;padding:32px 0}
-.lb{color:#a9b0c4;font-weight:700;font-size:15px}
-.f{display:flex;align-items:center;gap:10px;background:#1a2138;border:1.5px solid #2a3250;border-radius:14px;padding:6px 14px}
-.f:focus-within{border-color:#ff9a3c}
-input{flex:1;min-width:0;width:100%;background:none;border:0;color:#fff;font:700 24px system-ui,sans-serif;direction:ltr;text-align:left;outline:none;padding:8px 0}
-.f span{color:#a9b0c4;font-weight:700;font-size:16px}
-.row{display:flex;gap:8px}
-.row .f{flex:1}
-button{font:700 16px system-ui,sans-serif;cursor:pointer;border:0;border-radius:14px}
-#add,#sub{width:56px;font-size:30px;font-weight:800;padding:0}
-#add{background:#3ddc97;color:#06281a}
-#sub{background:#ff6f59;color:#2a0a05}
-.it .m{color:#ff6f59}.it .pl{color:#3ddc97}
-#list{display:flex;flex-direction:column;gap:6px}
-#list:empty{display:none}
-.it{display:flex;justify-content:space-between;align-items:center;background:#161c30;border-radius:12px;padding:8px 12px;font-weight:700;direction:ltr}
-.it button{background:none;color:#ff6f59;font-size:20px;padding:0 4px}
-.tot{display:flex;justify-content:space-between;color:#a9b0c4;font-weight:700;padding:4px 4px 0}
-.tot b{color:#fff;direction:ltr}
-.op{text-align:center;color:#ff9a3c;font-weight:800;font-size:22px}
-.rd{display:flex;gap:6px;background:#1a2138;border-radius:99px;padding:4px}
-.rd button{flex:1;padding:8px;border-radius:99px;background:none;color:#a9b0c4}
-.rd button.s{background:#e9edf7;color:#0f1424}
-.res{background:#ff9a3c;border-radius:16px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;color:#1a0d02}
-.res b{font-size:32px;direction:ltr}
-.ex{font-size:14px;color:#1a0d02;opacity:.75;direction:ltr}
-#clr{background:#2a3250;color:#fff;padding:13px}
+html,body{margin:0;height:100%;background:#0f1424}
+body{display:flex;justify-content:center;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#fff;user-select:none;-webkit-user-select:none}
+main{width:min(380px,100vw);height:100%;display:flex;flex-direction:column;padding:16px;gap:12px}
+#scr{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-end;gap:6px;padding:8px 6px;direction:ltr;overflow:hidden}
+#ex{color:#a9b0c4;font-size:22px;font-weight:600;word-break:break-all;text-align:right;min-height:28px}
+#out{font-size:clamp(44px,14vw,64px);font-weight:800;letter-spacing:-1px;word-break:break-all;text-align:right}
+#k{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;direction:ltr}
+#k button{height:min(76px,11vh);border:0;border-radius:20px;font:700 28px system-ui,sans-serif;background:#1a2138;color:#fff;cursor:pointer;touch-action:manipulation}
+#k button:active{filter:brightness(1.3)}
+#k .o{background:#ff9a3c;color:#1a0d02;font-size:34px}
+#k .f{background:#2a3250;color:#ffd3ad}
+#k .eq{background:#3ddc97;color:#06281a;font-size:34px}
 </style>
 </head>
 <body>
 <main>
-<div class="lb">المبالغ بالروبل</div>
-<div class="row"><div class="f"><input id="amt" inputmode="decimal" placeholder="0" autocomplete="off"><span>₽</span></div><button id="add" aria-label="جمع">+</button><button id="sub" aria-label="طرح">−</button></div>
-<div id="list"></div>
-<div class="tot"><span>الإجمالي</span><b id="tot">0 ₽</b></div>
-<div class="op">÷</div>
-<div class="lb">السعر</div>
-<div class="f"><input id="rate" inputmode="decimal" placeholder="1.6" autocomplete="off"></div>
-<div class="op">=</div>
-<div class="res"><span>المبلغ بالجنيه</span><div style="text-align:left"><b id="egp">0</b></div></div>
-<button id="clr">مسح الكل</button>
+<div id="scr"><div id="ex"></div><div id="out">0</div></div>
+<div id="k">
+<button class="f" data-a="c">C</button><button class="f" data-a="bs">⌫</button><button class="f" data-a="pc">%</button><button class="o" data-o="/">÷</button>
+<button data-d="7">7</button><button data-d="8">8</button><button data-d="9">9</button><button class="o" data-o="*">×</button>
+<button data-d="4">4</button><button data-d="5">5</button><button data-d="6">6</button><button class="o" data-o="-">−</button>
+<button data-d="1">1</button><button data-d="2">2</button><button data-d="3">3</button><button class="o" data-o="+">+</button>
+<button data-d="00">00</button><button data-d="0">0</button><button data-d=".">.</button><button class="eq" data-a="eq">=</button>
+</div>
 </main>
 <script>
 {
 const $=id=>document.getElementById(id);
-const nf=(v,d=2)=>v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
-const num=s=>parseFloat(String(s).replace(/[^0-9.]/g,''));
-let items=[];
-try{const r=localStorage.getItem('egp-rate');if(r)$('rate').value=r;}catch(e){}
-function render(){
- $('list').innerHTML=items.map((v,i)=>'<div class="it"><span><b class="'+(v<0?'m':'pl')+'">'+(v<0?'−':'+')+'</b> '+nf(Math.abs(v),Math.abs(v)%1?2:0)+' ₽</span><button data-i="'+i+'" aria-label="حذف">×</button></div>').join('');
- const cur=num($('amt').value);
- const total=items.reduce((a,b)=>a+b,0)+(isNaN(cur)?0:cur);
- $('tot').textContent=(total<0?'−':'')+nf(Math.abs(total),total%1?2:0)+' ₽';
- const r=num($('rate').value);
- if(!(r>0)||!total){$('egp').textContent='0';return;}
- $('egp').textContent=nf(total/r);
+const S={'/':'÷','*':'×','-':'−','+':'+'};
+let toks=[],cur='',done=false;
+const fmt=s=>{if(s===''||s==='-')return s;const [a,b]=String(s).split('.');const n=Number(a).toLocaleString('en-US');return b!==undefined?n+'.'+b:n;};
+const fmtN=v=>Number.isFinite(v)?(Math.round(v*100)/100).toLocaleString('en-US',{maximumFractionDigits:2}):'خطأ';
+function evalT(t){let r=parseFloat(t[0]);for(let i=1;i<t.length;i+=2){const o=t[i],v=parseFloat(t[i+1]);if(isNaN(v))break;r=o==='+'?r+v:o==='-'?r-v:o==='*'?r*v:r/v;}return r;}
+function show(){
+ $('ex').textContent=toks.map((x,i)=>i%2?' '+S[x]+' ':fmt(x)).join('')+(done?'':'');
+ const all=cur!==''?toks.concat(cur):toks.slice(0,-1);
+ $('out').textContent=cur!==''?fmt(cur):(all.length?fmtN(evalT(all)):'0');
 }
-function add(sg){const v=num($('amt').value);if(v>0){items.push(sg*v);$('amt').value='';}render();$('amt').focus();}
-$('add').addEventListener('click',()=>add(1));
-$('sub').addEventListener('click',()=>add(-1));
-$('amt').addEventListener('keydown',e=>{if(e.key==='Enter')add(1);});
-$('amt').addEventListener('input',render);
-$('rate').addEventListener('input',()=>{try{localStorage.setItem('egp-rate',$('rate').value)}catch(e){}render()});
-$('list').addEventListener('click',e=>{const b=e.target.closest('button');if(b){items.splice(+b.dataset.i,1);render();}});
-$('clr').addEventListener('click',()=>{items=[];$('amt').value='';render();$('amt').focus();});
-render();
+function digit(d){
+ if(done){toks=[];cur='';done=false;}
+ if(d==='.'&&cur.includes('.'))return;
+ if(cur==='0'&&d!=='.')cur='';
+ if(cur===''&&d==='.')cur='0';
+ if(cur===''&&d==='00')return;
+ if(cur.replace(/\D/g,'').length>=12)return;
+ cur+=d;show();
+}
+function op(o){
+ if(done){done=false;}
+ if(cur!==''){toks.push(cur);cur='';}
+ else if(toks.length&&toks.length%2===0){toks[toks.length-1]=o;show();return;}
+ else if(!toks.length)return;
+ toks.push(o);show();
+}
+function eq(){
+ if(cur!==''){toks.push(cur);cur='';}
+ if(toks.length%2===0)toks.pop();
+ if(toks.length<3){show();return;}
+ const r=evalT(toks);
+ $('ex').textContent=toks.map((x,i)=>i%2?' '+S[x]+' ':fmt(x)).join('')+' =';
+ $('out').textContent=fmtN(r);
+ toks=[String(Math.round(r*100)/100)];done=true;
+}
+function act(a){
+ if(a==='c'){toks=[];cur='';done=false;show();}
+ else if(a==='bs'){if(done)return;if(cur!=='')cur=cur.slice(0,-1);else if(toks.length){const x=toks.pop();if(toks.length%2===1){}else{cur=x;}}show();}
+ else if(a==='pc'){if(cur!==''){cur=String(parseFloat(cur)/100);show();}}
+ else if(a==='eq')eq();
+}
+$('k').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.d)digit(b.dataset.d);else if(b.dataset.o)op(b.dataset.o);else act(b.dataset.a);});
+addEventListener('keydown',e=>{if(/^[0-9.]$/.test(e.key))digit(e.key);else if('+-*/'.includes(e.key))op(e.key);else if(e.key==='Enter'||e.key==='=')eq();else if(e.key==='Backspace')act('bs');else if(e.key==='Escape')act('c');});
+show();
 }
 </script>
 </body>
