@@ -6,46 +6,76 @@
 <meta name="robots" content="noindex">
 <title>₽ → ج.م</title>
 <style>
+*{box-sizing:border-box;min-width:0}
 html,body{margin:0;min-height:100%;background:#0f1424}
 body{display:flex;justify-content:center;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#fff}
-main{width:min(360px,90vw);display:flex;flex-direction:column;gap:14px;padding:40px 0}
-label{display:flex;flex-direction:column;gap:6px;color:#a9b0c4;font-weight:700;font-size:15px}
+main{width:min(360px,90vw);display:flex;flex-direction:column;gap:12px;padding:32px 0}
+.lb{color:#a9b0c4;font-weight:700;font-size:15px}
 .f{display:flex;align-items:center;gap:10px;background:#1a2138;border:1.5px solid #2a3250;border-radius:14px;padding:6px 14px}
 .f:focus-within{border-color:#ff9a3c}
-input{flex:1;min-width:0;background:none;border:0;color:#fff;font:700 26px system-ui,sans-serif;direction:ltr;text-align:left;outline:none;padding:8px 0}
-.f span{color:#a9b0c4;font-weight:700;font-size:16px;white-space:nowrap}
+input{flex:1;min-width:0;width:100%;background:none;border:0;color:#fff;font:700 24px system-ui,sans-serif;direction:ltr;text-align:left;outline:none;padding:8px 0}
+.f span{color:#a9b0c4;font-weight:700;font-size:16px}
+.row{display:flex;gap:8px}
+.row .f{flex:1}
+button{font:700 16px system-ui,sans-serif;cursor:pointer;border:0;border-radius:14px}
+#add,#sub{width:56px;font-size:30px;font-weight:800;padding:0}
+#add{background:#3ddc97;color:#06281a}
+#sub{background:#ff6f59;color:#2a0a05}
+.it .m{color:#ff6f59}.it .pl{color:#3ddc97}
+#list{display:flex;flex-direction:column;gap:6px}
+#list:empty{display:none}
+.it{display:flex;justify-content:space-between;align-items:center;background:#161c30;border-radius:12px;padding:8px 12px;font-weight:700;direction:ltr}
+.it button{background:none;color:#ff6f59;font-size:20px;padding:0 4px}
+.tot{display:flex;justify-content:space-between;color:#a9b0c4;font-weight:700;padding:4px 4px 0}
+.tot b{color:#fff;direction:ltr}
 .op{text-align:center;color:#ff9a3c;font-weight:800;font-size:22px}
-.res{background:#ff9a3c;border-color:#ff9a3c}
-.res input{color:#1a0d02;font-size:32px}
-.res span{color:#1a0d02}
-#clr{margin-top:6px;border:0;border-radius:14px;padding:13px;background:#2a3250;color:#fff;font:700 16px system-ui,sans-serif;cursor:pointer}
+.rd{display:flex;gap:6px;background:#1a2138;border-radius:99px;padding:4px}
+.rd button{flex:1;padding:8px;border-radius:99px;background:none;color:#a9b0c4}
+.rd button.s{background:#e9edf7;color:#0f1424}
+.res{background:#ff9a3c;border-radius:16px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;color:#1a0d02}
+.res b{font-size:32px;direction:ltr}
+.ex{font-size:14px;color:#1a0d02;opacity:.75;direction:ltr}
+#clr{background:#2a3250;color:#fff;padding:13px}
 </style>
 </head>
 <body>
 <main>
-<label>المبلغ بالروبل<div class="f"><input id="rub" inputmode="decimal" placeholder="0" autocomplete="off"><span>₽</span></div></label>
+<div class="lb">المبالغ بالروبل</div>
+<div class="row"><div class="f"><input id="amt" inputmode="decimal" placeholder="0" autocomplete="off"><span>₽</span></div><button id="add" aria-label="جمع">+</button><button id="sub" aria-label="طرح">−</button></div>
+<div id="list"></div>
+<div class="tot"><span>الإجمالي</span><b id="tot">0 ₽</b></div>
 <div class="op">÷</div>
-<label>السعر<div class="f"><input id="rate" inputmode="decimal" placeholder="1.6" autocomplete="off"></div></label>
+<div class="lb">السعر</div>
+<div class="f"><input id="rate" inputmode="decimal" placeholder="1.6" autocomplete="off"></div>
 <div class="op">=</div>
-<label>المبلغ بالجنيه<div class="f res"><input id="egp" inputmode="decimal" placeholder="0" autocomplete="off"><span>ج.م</span></div></label>
-<button id="clr">مسح</button>
+<div class="res"><span>المبلغ بالجنيه</span><div style="text-align:left"><b id="egp">0</b></div></div>
+<button id="clr">مسح الكل</button>
 </main>
 <script>
 {
 const $=id=>document.getElementById(id);
-const nf=v=>v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const nf=(v,d=2)=>v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
 const num=s=>parseFloat(String(s).replace(/[^0-9.]/g,''));
-let last='rub';
+let items=[];
 try{const r=localStorage.getItem('egp-rate');if(r)$('rate').value=r;}catch(e){}
-function calc(){
- const r=num($('rate').value);if(!(r>0)){if(last==='rub')$('egp').value='';else $('rub').value='';return;}
- if(last==='rub'){const v=num($('rub').value);$('egp').value=isNaN(v)?'':nf(v/r);}
- else{const v=num($('egp').value);$('rub').value=isNaN(v)?'':nf(v*r);}
+function render(){
+ $('list').innerHTML=items.map((v,i)=>'<div class="it"><span><b class="'+(v<0?'m':'pl')+'">'+(v<0?'−':'+')+'</b> '+nf(Math.abs(v),Math.abs(v)%1?2:0)+' ₽</span><button data-i="'+i+'" aria-label="حذف">×</button></div>').join('');
+ const cur=num($('amt').value);
+ const total=items.reduce((a,b)=>a+b,0)+(isNaN(cur)?0:cur);
+ $('tot').textContent=(total<0?'−':'')+nf(Math.abs(total),total%1?2:0)+' ₽';
+ const r=num($('rate').value);
+ if(!(r>0)||!total){$('egp').textContent='0';return;}
+ $('egp').textContent=nf(total/r);
 }
-$('rub').addEventListener('input',()=>{last='rub';calc()});
-$('egp').addEventListener('input',()=>{last='egp';calc()});
-$('rate').addEventListener('input',()=>{try{localStorage.setItem('egp-rate',$('rate').value)}catch(e){}calc()});
-$('clr').addEventListener('click',()=>{$('rub').value='';$('egp').value='';last='rub';$('rub').focus()});
+function add(sg){const v=num($('amt').value);if(v>0){items.push(sg*v);$('amt').value='';}render();$('amt').focus();}
+$('add').addEventListener('click',()=>add(1));
+$('sub').addEventListener('click',()=>add(-1));
+$('amt').addEventListener('keydown',e=>{if(e.key==='Enter')add(1);});
+$('amt').addEventListener('input',render);
+$('rate').addEventListener('input',()=>{try{localStorage.setItem('egp-rate',$('rate').value)}catch(e){}render()});
+$('list').addEventListener('click',e=>{const b=e.target.closest('button');if(b){items.splice(+b.dataset.i,1);render();}});
+$('clr').addEventListener('click',()=>{items=[];$('amt').value='';render();$('amt').focus();});
+render();
 }
 </script>
 </body>
