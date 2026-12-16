@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>USDT</title>
 <style>
-html,body{margin:0;height:100%;background:#0f1424}
+html,body{margin:0;min-height:100%;background:#0f1424}
 body{display:flex;align-items:center;justify-content:center;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#fff}
 #w{display:flex;flex-direction:column;gap:36px;align-items:center}
 .r{display:flex;flex-direction:column;align-items:center;gap:6px}
@@ -16,14 +16,35 @@ body{display:flex;align-items:center;justify-content:center;font-family:system-u
 .p{font-weight:800;font-size:clamp(72px,24vw,150px);letter-spacing:-2px;line-height:1.05;direction:ltr}
 .p small{color:#ff9a3c;font-size:.45em;margin-left:10px}
 .two .p{font-size:clamp(56px,17vw,110px)}
-.two .r+.r .p{color:#ffd3ad}
+.n2 .p{color:#ffd3ad;font-size:clamp(56px,17vw,110px)}
+#nw:empty{display:none}
+#calc{width:min(340px,88vw);background:#1a2138;border-radius:20px;padding:16px;display:none;flex-direction:column;gap:12px}
+#calc.on{display:flex}
+#calc label{display:flex;align-items:center;gap:10px;background:#0f1424;border:1.5px solid #2a3250;border-radius:14px;padding:6px 14px}
+#calc label:focus-within{border-color:#ff9a3c}
+#calc input{flex:1;min-width:0;background:none;border:0;color:#fff;font:700 24px system-ui,sans-serif;direction:ltr;text-align:left;outline:none;padding:8px 0}
+#calc span{color:#a9b0c4;font-weight:700;font-size:16px;white-space:nowrap}
+#calc .ch{color:#a9b0c4;font-weight:700;font-size:15px;text-align:center}
+#tg{display:none;gap:6px;background:#0f1424;border-radius:99px;padding:4px}
+#tg.on{display:flex}
+#tg button{flex:1;border:0;border-radius:99px;padding:8px;font:700 15px system-ui,sans-serif;background:none;color:#a9b0c4;cursor:pointer}
+#tg button.s{background:#e9edf7;color:#0f1424}
+#tg button.s.n{background:#ff9a3c}
 </style>
 </head>
 <body>
+<main style="display:flex;flex-direction:column;align-items:center;gap:30px;padding:30px 0">
 <div id="w"><div class="r"><div class="p">—</div></div></div>
+<div id="calc">
+<div class="ch">حاسبة بالسعر الحالي</div>
+<label><input id="rub" inputmode="decimal" placeholder="0" autocomplete="off"><span>روبل ₽</span></label>
+<label><input id="usd" inputmode="decimal" placeholder="0" autocomplete="off"><span>USDT</span></label>
+</div>
+<div id="nw"></div>
+</main>
 <script>
 {
-const z=[6210,56082],M=(z[0]^z[1])/10000;
+const z=[36432,19712],M=(z[0]^z[1])/10000;
 const SWITCH_NEW=22, DROP_OLD=5; // Moscow hours
 const DN=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 const w=document.getElementById('w');
@@ -31,6 +52,19 @@ const dow=s=>new Date(s+'T12:00:00Z').getUTCDay();
 const fd=s=>DN[dow(s)]+' '+s.slice(8,10)+'.'+s.slice(5,7);
 const addDays=(s,n)=>new Date(Date.parse(s+'T12:00:00Z')+n*864e5).toISOString().slice(0,10);
 const row=(lbl,cls,dt,v)=>'<div class="r"><div class="l'+cls+'">'+lbl+'</div><div class="d">'+dt+'</div><div class="p">'+(v+M).toFixed(2)+'<small>₽</small></div></div>';
+let rate=0;
+const $=id=>document.getElementById(id);
+let last='rub';
+const nf=(v,d)=>v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const num=s=>parseFloat(String(s).replace(/[^0-9.]/g,''));
+function calc(){
+ if(!rate)return;
+ if(last==='rub'){const v=num($('rub').value);$('usd').value=isNaN(v)?'':nf(v/rate,2);}
+ else{const v=num($('usd').value);$('rub').value=isNaN(v)?'':nf(v*rate,2);}
+}
+function setRate(r){rate=r;$('calc').classList.add('on');calc();}
+$('rub').addEventListener('input',()=>{last='rub';calc()});
+$('usd').addEventListener('input',()=>{last='usd';calc()});
 window.CBR_XML_Daily_Ru=function(d){
  const u=d&&d.Valute&&d.Valute.USD;if(!u||typeof u.Value!=='number')return;
  const now=Date.now()+10800000, h=new Date(now).getUTCHours();
@@ -41,9 +75,9 @@ window.CBR_XML_Daily_Ru=function(d){
   const old=row('الحالي','',fd(biz),u.Previous);
   if(showNew){
    const nd=dow(eff)===6?DN[6]+' ← '+DN[1]:fd(eff);
-   w.className='two';w.innerHTML=old+row('الجديد',' n',nd,u.Value);
-  }else{w.className='';w.innerHTML=old;}
- }else{w.className='';w.innerHTML=row('الحالي','',fd(biz),u.Value);}
+   w.innerHTML=old;$('nw').className='n2';$('nw').innerHTML=row('الجديد',' n',nd,u.Value);setRate(+(u.Previous+M).toFixed(2));
+  }else{w.innerHTML=old;$('nw').innerHTML='';setRate(+(u.Previous+M).toFixed(2));}
+ }else{w.innerHTML=row('الحالي','',fd(biz),u.Value);$('nw').innerHTML='';setRate(+(u.Value+M).toFixed(2));}
 };
 function load(){
  const o=document.getElementById('s');if(o)o.remove();
