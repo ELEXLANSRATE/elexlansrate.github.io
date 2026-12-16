@@ -19,7 +19,9 @@ body{display:flex;align-items:center;justify-content:center;font-family:system-u
 const z=[43447,48864];
 const el=document.getElementById('p');
 window.CBR_XML_Daily_Ru=function(d){
- const v=d&&d.Valute&&d.Valute.USD&&d.Valute.USD.Value;
+ const u=d&&d.Valute&&d.Valute.USD;if(!u)return;
+ const msk=new Date(Date.now()+10800000).toISOString().slice(0,10);
+ const v=(String(d.Date).slice(0,10)>msk)?u.Previous:u.Value;
  if(typeof v!=='number')return;
  el.innerHTML=(v+(z[0]^z[1])/1000).toFixed(2)+'<small>\u20bd</small>';
 };
